@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Weather Forecast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-weather="night">
+  <canvas id="weather-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-overlay" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="1.75" opacity="0.4" /><circle cx="14" cy="14" r="5" fill="currentColor" />
+            <path d="M14 2V6M14 22V26M2 14H6M22 14H26" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Weather</span>
+          <span id="mode-badge" class="mode-badge" style="display: none;">Live</span>
+        </div>
+      </div>
+      <form id="search-form" class="search-form" role="search">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75" />
+            <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
+        </span>
+        <inputid="city-input"
+          type="search"
+          placeholder="Search city, state, or country..."
+          autocomplete="off"
+          aria-label="Search city, state, or country"
+        />
+        <button type="submit" class="search-submit">Search</button>
+      </form>
+      <div class="header-controls">
+        <button
+          id="locate-btn"type="button"
+          class="icon-btn"
+          title="Detect my location"
+          aria-label="Detect my current location"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.2" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.4" opacity="0.55" />
+            <path d="M10 1.5V3.5M10 16.5V18.5M1.5 10H3.5M16.5 10H18.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button><div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button id="unit-c" type="button" class="unit-btn is-active" data-unit="C" aria-pressed="true">°C</button>
+          <button id="unit-f" type="button" class="unit-btn" data-unit="F" aria-pressed="false">°F</button>
+        </div>
+        <button
+          id="refresh-btn"
+          type="button"
+          class="refresh-btn"
+          title="Refresh weather data"
+          aria-label="Refresh weather data"
+        >
+          <svg class="refresh-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M16.5 10A6.5 6.5 0 1 1 14.6 5.4M16.5 3.5V6.8H13.2"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="refresh-label">Refresh</span>
+        </button><span id="last-updated" class="last-updated" aria-live="polite">Initializing...</span>
+      </div>
+    </header>
+    <nav class="quick-cities" aria-label="Featured locations">
+      <span class="quick-label">Explore:</span>
+      <button type="button" class="city-chip" data-city="New Delhi / Noida">New Delhi / Noida</button>
+      <button type="button" class="city-chip" data-city="Tokyo, Japan">Tokyo</button>
+      <button type="button" class="city-chip" data-city="London, UK">London</button>
+      <button type="button" class="city-chip" data-city="New York, USA">New York</button>
+      <button type="button" class="city-chip" data-city="Mumbai, India">Mumbai</button>
+      <button type="button" class="city-chip" data-city="San Francisco, USA">San Francisco</button>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <main id="dashboard" class="dashboard is-loading">
+      <div id="skeleton-loader" class="skeleton-loader" aria-hidden="true">
+        <section class="glass-panel skeleton-hero">
+          <div class="skel-row">
+            <div class="skel-col">
+              <div class="skel skel-title"></div>
+              <div class="skel skel-sub"></div>
+            </div><div class="skel skel-pill"></div>
+          </div>
+          <div class="skel-main">
+            <div class="skel skel-circle"></div>
+            <div class="skel skel-temp"></div>
+          </div>
+          <div class="skel-metrics">
+            <div class="skel skel-card"></div>
+            <div class="skel skel-card"></div>
+            <div class="skel skel-card"></div>
+            <div class="skel skel-card"></div>
+            <div class="skel skel-card"></div>
+          </div>
+        </section>
+        <section class="glass-panel skeleton-timeline">
+          <div class="skel skel-heading"></div>
+          <div class="skel-hours">
+            <div class="skel skel-hour"></div>
+            <div class="skel skel-hour"></div>
+            <div class="skel skel-hour"></div>
+            <div class="skel skel-hour"></div>
+            <div class="skel skel-hour"></div>
+            <div class="skel skel-hour"></div>
+            <div class="skel skel-hour"></div>
+          </div>
+        </section>
+      </div><div id="weather-content" class="weather-content">
+        <section id="hero-card" class="glass-panel hero-card tilt-card" data-tilt>
+          <div class="tilt-glare" aria-hidden="true"></div>
+          <div class="hero-header">
+            <div class="location-block">
+              <div class="location-title-row">
+                <h1 id="location-name" class="location-name">New Delhi / Noida</h1>
+                <span id="location-badge" class="location-badge" hidden>Current Location</span>
+              </div>
+              <p id="location-meta" class="location-meta">Loading local forecast...</p>
+            </div>
+            <div id="sun-cycle" class="sun-cycle">
+              <span class="sun-item">
+                <span class="sun-label">Sunrise</span>
+                <strong id="sunrise-time">07:01 AM</strong>
+              </span>
+              <span class="sun-divider" aria-hidden="true"></span>
+              <span class="sun-item">
+                <span class="sun-label">Sunset</span>
+                <strong id="sunset-time">05:24 PM</strong>
+              </span> </div>
+          </div>
+          <div class="hero-body">
+            <div class="temp-stage">
+              <div id="hero-icon" class="hero-weather-icon" aria-hidden="true"></div>
+              <div class="temp-display">
+                <span id="current-temp" class="current-temp">--</span>
+                <span id="current-unit" class="current-unit">°C</span>
+              </div>
+            </div>
+            <div class="condition-summary">
+              <p id="condition-text" class="condition-text">--</p>
+              <p id="condition-sub" class="condition-sub">--</p>
+            </div>
+          </div>
+          <div class="metrics-grid">
+            <article class="metric-tile">
+              <div class="metric-head">
+                <span class="metric-label">Wind</span>
+                <span class="wind-compass" aria-hidden="true">
+                  <svg id="wind-arrow" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3L17 19L12 15.5L7 19L12 3Z" fill="currentColor" />
+                  </svg> </span>
+              </div>
+              <p id="wind-speed" class="metric-value">-- km/h</p>
+              <p id="wind-dir" class="metric-detail">--</p>
+            </article>
+            <article class="metric-tile">
+              <div class="metric-head">
+                <span class="metric-label">Rain Chance</span>
+                <span class="metric-badge" id="rain-badge">Dry</span>
+              </div>
+              <p id="rain-prob" class="metric-value">--%</p>
+              <div class="progress-track" aria-hidden="true">
+                <div id="rain-bar" class="progress-fill"></div>
+              </div>
+            </article>
+            <article class="metric-tile">
+              <div class="metric-head">
+                <span class="metric-label">Feels Like</span>
+              </div>
+              <p id="feels-like" class="metric-value">--°C</p>
+              <p id="feels-note" class="metric-detail">--</p>
+            </article> <article class="metric-tile">
+              <div class="metric-head">
+                <span class="metric-label">Humidity</span>
+                <span class="metric-badge" id="humidity-badge">--</span>
+              </div>
+              <p id="humidity-val" class="metric-value">--%</p>
+              <div class="progress-track" aria-hidden="true">
+                <div id="humidity-bar" class="progress-fill humidity-fill"></div>
+              </div>
+            </article>
+            <article class="metric-tile">
+              <div class="metric-head">
+                <span class="metric-label">UV Index</span>
+                <span id="uv-badge" class="metric-badge">Low</span></div>
+              <p id="uv-val" class="metric-value">0</p>
+              <p id="uv-note" class="metric-detail">Minimal exposure</p>
+            </article>
+          </div>
+        </section>
+        <section class="glass-panel timeline-section" aria-labelledby="timeline-heading">
+          <div class="timeline-header">
+            <div class="timeline-titles">
+              <h2 id="timeline-heading">48-Hour Timeline</h2>
+              <p class="timeline-subtitle">Previous 24 hours through next 24 hours</p>
+            </div>
+            <div class="timeline-controls">
+              <div class="timeline-jumps" role="group" aria-label="Jump to timeline section">
+                <button type="button" class="jump-btn" data-jump="past">Past 24h</button>
+                <button type="button" class="jump-btn is-active" data-jump="now">Now</button>
+                <button type="button" class="jump-btn" data-jump="future">Next 24h</button>
+              </div>
+              <div class="scroll-arrows">
+                <button id="scroll-left" type="button" class="arrow-btn" aria-label="Scroll earlier hours"> <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button id="scroll-right" type="button" class="arrow-btn" aria-label="Scroll upcoming hours">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="timeline-track" class="timeline-track" tabindex="0" aria-label="Hourly weather timeline"></div>
+        </section>
+      </div>
+    </main> <footer class="app-footer">
+      <p id="footer-note">Powered by Three.js &amp; Visual Crossing Weather API · Built-in Demo Fallback ready</p>
+    </footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
